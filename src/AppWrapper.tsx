@@ -16,6 +16,7 @@ import SellerProductsPage from './pages/seller/SellerProductsPage.tsx';
 import ProductFormPage from './pages/seller/ProductFormPage.tsx';
 import { ToastContainer } from '@/components/shared/Toast';
 import { useUIStore } from '@/stores/useUIStore';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 
 export default function AppWrapper() {
   const { toasts, removeToast } = useUIStore();
@@ -24,24 +25,27 @@ export default function AppWrapper() {
     <>
       <BrowserRouter>
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<App />} />
           <Route path="/register" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/products" element={<ProductsPage />} />
-          <Route path="/products/:id" element={<ProductDetailPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/orders/success/:orderId" element={<OrderSuccessPage />} />
-          <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/orders/:orderId" element={<OrderDetailPage />} />
           
-          {/* Seller Routes */}
-          <Route path="/seller/products" element={<SellerProductsPage />} />
-          <Route path="/seller/products/new" element={<ProductFormPage />} />
-          <Route path="/seller/products/:productId" element={<ProductFormPage />} />
+          {/* Protected Routes */}
+          <Route path="/home" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
+          <Route path="/products/:id" element={<ProtectedRoute><ProductDetailPage /></ProtectedRoute>} />
+          <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
+          <Route path="/wishlist" element={<ProtectedRoute><WishlistPage /></ProtectedRoute>} />
+          <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+          <Route path="/orders/success/:orderId" element={<ProtectedRoute><OrderSuccessPage /></ProtectedRoute>} />
+          <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
+          <Route path="/orders/:orderId" element={<ProtectedRoute><OrderDetailPage /></ProtectedRoute>} />
+          
+          {/* Seller Routes - Protected */}
+          <Route path="/seller/products" element={<ProtectedRoute><SellerProductsPage /></ProtectedRoute>} />
+          <Route path="/seller/products/new" element={<ProtectedRoute><ProductFormPage /></ProtectedRoute>} />
+          <Route path="/seller/products/:productId" element={<ProtectedRoute><ProductFormPage /></ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
       <ToastContainer toasts={toasts} onClose={removeToast} />

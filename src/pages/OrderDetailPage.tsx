@@ -22,8 +22,9 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const statusConfig = {
+const statusConfig: Record<Order['status'], { color: string; icon: React.ComponentType<any>; label: string }> = {
   PENDING: { color: 'bg-yellow-500', icon: Clock, label: 'Pending' },
+  PAYMENT_INITIATED: { color: 'bg-orange-500', icon: Clock, label: 'Payment Initiated' },
   CONFIRMED: { color: 'bg-blue-500', icon: CheckCircle, label: 'Confirmed' },
   SHIPPED: { color: 'bg-purple-500', icon: Truck, label: 'Shipped' },
   DELIVERED: { color: 'bg-green-500', icon: CheckCircle, label: 'Delivered' },
@@ -84,7 +85,7 @@ export default function OrderDetailPage() {
 
     try {
       setCancelling(true);
-      await API.orders.cancelOrder(orderId);
+      await API.orders.updateStatus(orderId, 'CANCELLED');
       updateOrderStatus(orderId, 'CANCELLED');
       setOrder((prev) => (prev ? { ...prev, status: 'CANCELLED' } : null));
       showSuccess('Order cancelled successfully');
@@ -123,7 +124,7 @@ export default function OrderDetailPage() {
   }
 
   const StatusIcon = statusConfig[order.status].icon;
-  const canCancel = order.status === 'PENDING' || order.status === 'CONFIRMED';
+  const canCancel = order.status === 'PENDING' || order.status === 'PAYMENT_INITIATED' || order.status === 'CONFIRMED';
 
   return (
     <MainLayout>
@@ -162,16 +163,18 @@ export default function OrderDetailPage() {
               <h2 className="text-xl font-semibold mb-4">Order Items</h2>
               <div className="space-y-4">
                 {order.items.map((item, index) => (
-                  <div key={item.id || index}>
+                  <div key={`${item.productId}-${index}`}>
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
-                        <p className="font-medium">Product #{item.productId.slice(0, 8)}</p>
+                        <p className="font-medium">
+                          {item.productName || `Product #${item.productId.slice(0, 8)}`}
+                        </p>
                         <p className="text-sm text-muted-foreground">
-                          Quantity: {item.quantity} × ${item.price.toFixed(2)}
+                          Quantity: {item.quantity} × {order.currency} {item.price.toFixed(2)}
                         </p>
                       </div>
                       <p className="font-semibold">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        {order.currency} {item.subtotal.toFixed(2)}
                       </p>
                     </div>
                     {index < order.items.length - 1 && <Separator className="mt-4" />}
@@ -279,7 +282,7 @@ export default function OrderDetailPage() {
                 <Separator />
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total Amount</span>
-                  <span className="text-primary">${(order.totalAmount || 0).toFixed(2)}</span>
+                  <span className="text-primary">{order.currency} {order.totalPrice.toFixed(2)}</span>
                 </div>
               </div>
             </Card>

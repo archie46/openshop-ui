@@ -140,15 +140,12 @@ export default function ProductFormPage() {
           const changeAmount = parseInt(inventoryData.quantityChange);
           if (changeAmount !== 0) {
             if (changeAmount > 0) {
-              await API.inventory.increaseStock({
-                productId,
-                quantity: changeAmount,
-              });
+              await API.inventory.increaseStock(productId,
+                changeAmount,
+              );
             } else {
-              await API.inventory.reduceStock({
-                productId,
-                quantity: Math.abs(changeAmount),
-              });
+              await API.inventory.decreaseStock(productId,Math.abs(changeAmount),
+);
             }
           }
         }
@@ -176,10 +173,9 @@ export default function ProductFormPage() {
         if (inventoryData.quantityChange) {
           const quantity = parseInt(inventoryData.quantityChange);
           if (quantity > 0) {
-            await API.inventory.create({
-              productId: result.product.id,
+            await API.inventory.increaseStock(result.product.id,
               quantity,
-            });
+            );
           }
         }
 

@@ -11,7 +11,7 @@ import axios, { type AxiosInstance, AxiosError } from 'axios';
 // ============================================================================
 
 // User & Auth Types
-export type UserRole = 'BUYER' | 'SELLER' | 'ADMIN';
+export type UserRole = 'CUSTOMER' | 'SELLER' | 'ADMIN';
 
 export interface User {
   id: number;
@@ -19,8 +19,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  phoneNumber?: string;
-  address?: string;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,8 +30,7 @@ export interface UserDTO {
   name: string;
   email: string;
   role: UserRole;
-  phoneNumber?: string;
-  address?: string;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,15 +45,12 @@ export interface RegisterRequest {
   username: string;
   email: string;
   password: string;
-  role?: UserRole;
   name: string;
-  phoneNumber?: string;
-  address?: string;
 }
 
 export interface AuthResponse {
   token: string;
-  expiresAt: string;
+  expiresIn: number;
   user: UserDTO;
 }
 
@@ -163,27 +158,29 @@ export interface Cart {
 export interface AddToCartRequest {
   productId: string;
   quantity: number;
-  price: number;
 }
 
 // Order Types
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
+export type OrderStatus = 'PENDING' | 'PAYMENT_INITIATED' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
 
 export interface OrderItem {
-  id: number;
   productId: string;
+  productName: string | null;
   quantity: number;
   price: number;
+  subtotal: number;
 }
 
 export interface Order {
   id: string;
-  userId: number;
-  items: OrderItem[];
-  totalAmount: number;
+  userId: number | null;
   status: OrderStatus;
+  totalPrice: number;
+  currency: string;
+  items: OrderItem[];
+  checkoutBatchId: string | null;
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string | null;
 }
 
 export interface CartDTO {
@@ -196,23 +193,24 @@ export interface CartDTO {
 }
 
 // Payment Types
-export type PaymentStatus = 'PENDING' | 'CONFIRMED' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+export type PaymentStatus = 'INITIATED' | 'SUCCESS' | 'FAILED' | 'REFUNDED';
 
 export interface Payment {
+  id: string;
   orderId: string;
   userId: number;
   amount: number;
-  currency: string;
   status: PaymentStatus;
   transactionId?: string;
-  createdAt: string;
-  updatedAt: string;
+  timestamp: string;
+  idempotencyKey?: string;
 }
 
 export interface InitiatePaymentRequest {
   orderId: string;
   userId: number;
   amount: number;
+  status?: PaymentStatus;
 }
 
 // Inventory Types
@@ -298,12 +296,6 @@ class ApiClient {
       (config) => {
         if (this.token) {
           config.headers.Authorization = `Bearer ${this.token}`;
-        }
-        if (this.userId) {
-          config.headers['X-User-Id'] = this.userId.toString();
-        }
-        if (this.userRole) {
-          config.headers['X-User-Role'] = this.userRole;
         }
         return config;
       },
@@ -395,7 +387,6 @@ export const API = {
      */
     register: async (userData: RegisterRequest): Promise<AuthResponse> => {
       const { data } = await client.post<AuthResponse>('/api/auth/register', userData);
-      apiClient.setToken(data.token, data.user.id, data.user.role);
       return data;
     },
 
@@ -673,7 +664,7 @@ export const API = {
     deleteProduct: async (id: string): Promise<{ success: boolean; message?: string }> => {
       const request: GraphQLRequest = {
         query: `
-          mutation DeleteProduct($id: String!) {
+          mutation DeleteProduct($id: ID!) {
             deleteProduct(id: $id) {
               success
               message
@@ -706,7 +697,7 @@ export const API = {
      * Add Item to Cart
      */
     addItem: async (item: AddToCartRequest): Promise<Cart> => {
-      const { data } = await client.post<Cart>('/api/cart/add', item);
+      const { data } = await client.post<Cart>('/api/cart/items', item);
       return data;
     },
 
@@ -714,7 +705,7 @@ export const API = {
      * Remove Item from Cart
      */
     removeItem: async (itemId: number): Promise<Cart> => {
-      const { data } = await client.delete<Cart>(`/api/cart/remove/${itemId}`);
+      const { data } = await client.delete<Cart>(`/api/cart/items/${itemId}`);
       return data;
     },
 
@@ -722,7 +713,7 @@ export const API = {
      * Clear Cart
      */
     clearCart: async (): Promise<void> => {
-      await client.delete('/api/cart/clear');
+      await client.delete('/api/cart/items');
     },
 
     /**
@@ -739,26 +730,30 @@ export const API = {
   // ========================================
   orders: {
     /**
-     * Place Order from Cart
+     * Get All Orders (Admin Only) - with pagination
      */
-    placeCartOrder: async (cartData: CartDTO): Promise<Order> => {
-      const { data } = await client.post<Order>('/api/orders/placeCart', cartData);
+    getAll: async (page = 0, size = 20, sortBy = 'createdAt', sortDir: 'ASC' | 'DESC' = 'DESC'): Promise<{
+      content: Order[];
+      totalElements: number;
+      totalPages: number;
+    }> => {
+      const { data } = await client.get('/api/orders', {
+        params: { page, size, sortBy, sortDir },
+      });
       return data;
     },
 
     /**
-     * Get All Orders (Admin Only)
+     * Get User's Orders - with pagination
      */
-    getAll: async (): Promise<Order[]> => {
-      const { data } = await client.get<Order[]>('/api/orders');
-      return data;
-    },
-
-    /**
-     * Get User's Orders
-     */
-    getUserOrders: async (): Promise<Order[]> => {
-      const { data } = await client.get<Order[]>('/api/orders/user');
+    getUserOrders: async (page = 0, size = 20, sortBy = 'createdAt', sortDir: 'ASC' | 'DESC' = 'DESC'): Promise<{
+      content: Order[];
+      totalElements?: number;
+      totalPages?: number;
+    }> => {
+      const { data } = await client.get('/api/orders', {
+        params: { page, size, sortBy, sortDir },
+      });
       return data;
     },
 
@@ -771,15 +766,7 @@ export const API = {
     },
 
     /**
-     * Cancel Order
-     */
-    cancelOrder: async (orderId: string): Promise<string> => {
-      const { data } = await client.post<string>(`/api/orders/${orderId}/cancel`);
-      return data;
-    },
-
-    /**
-     * Update Order Status (Admin Only)
+     * Update Order Status
      */
     updateStatus: async (orderId: string, status: OrderStatus): Promise<Order> => {
       const { data } = await client.put<Order>(`/api/orders/${orderId}/status`, null, {
@@ -796,22 +783,12 @@ export const API = {
     /**
      * Initiate Payment
      */
-    initiate: async (paymentData: Payment, idempotencyKey?: string): Promise<Payment> => {
+    initiate: async (paymentData: InitiatePaymentRequest, idempotencyKey?: string): Promise<Payment> => {
       const headers: Record<string, string> = {};
       if (idempotencyKey) {
         headers['Idempotency-Key'] = idempotencyKey;
       }
-      const { data } = await client.post<Payment>('/api/payments/initiate', paymentData, { headers });
-      return data;
-    },
-
-    /**
-     * Process Payment
-     */
-    processPayment: async (orderId: string, success: boolean): Promise<Payment> => {
-      const { data } = await client.post<Payment>(`/api/payments/process/${orderId}`, null, {
-        params: { success },
-      });
+      const { data } = await client.post<Payment>('/api/payments', paymentData, { headers });
       return data;
     },
 
@@ -824,10 +801,26 @@ export const API = {
     },
 
     /**
-     * Cancel Payment
+     * Cancel/Refund Payment
      */
     cancelPayment: async (orderId: string): Promise<Payment> => {
-      const { data } = await client.post<Payment>(`/api/payments/cancel/${orderId}`);
+      const { data } = await client.delete<Payment>(`/api/payments/${orderId}`);
+      return data;
+    },
+
+    /**
+     * Confirm Payment
+     */
+    confirmPayment: async (orderId: string): Promise<Payment> => {
+      const { data } = await client.put<Payment>(`/api/payments/${orderId}/confirm`);
+      return data;
+    },
+
+    /**
+     * Mark Payment as Failed
+     */
+    failPayment: async (orderId: string): Promise<Payment> => {
+      const { data } = await client.put<Payment>(`/api/payments/${orderId}/fail`);
       return data;
     },
   },
@@ -837,15 +830,15 @@ export const API = {
   // ========================================
   inventory: {
     /**
-     * Create Inventory for Product
+     * Create Inventory for Product (SELLER only)
      */
     create: async (inventoryData: InventoryRequest): Promise<Inventory> => {
-      const { data } = await client.post<Inventory>('/api/inventory/create', inventoryData);
+      const { data } = await client.post<Inventory>('/api/inventory', inventoryData);
       return data;
     },
 
     /**
-     * Get Inventory for Product
+     * Get Inventory for Product (Public)
      */
     getByProductId: async (productId: string): Promise<Inventory> => {
       const { data } = await client.get<Inventory>(`/api/inventory/${productId}`);
@@ -853,18 +846,22 @@ export const API = {
     },
 
     /**
-     * Increase Stock
+     * Increase Stock (SELLER only)
      */
-    increaseStock: async (inventoryData: InventoryRequest): Promise<Inventory> => {
-      const { data } = await client.post<Inventory>('/api/inventory/increase', inventoryData);
+    increaseStock: async (productId: string, quantity: number): Promise<Inventory> => {
+      const { data } = await client.patch<Inventory>(`/api/inventory/${productId}/increase`, null, {
+        params: { quantity },
+      });
       return data;
     },
 
     /**
-     * Reduce Stock (Internal Use)
+     * Decrease Stock (SELLER only)
      */
-    reduceStock: async (inventoryData: InventoryRequest): Promise<Inventory> => {
-      const { data } = await client.post<Inventory>('/api/inventory/reduce', inventoryData);
+    decreaseStock: async (productId: string, quantity: number): Promise<Inventory> => {
+      const { data } = await client.patch<Inventory>(`/api/inventory/${productId}/decrease`, null, {
+        params: { quantity },
+      });
       return data;
     },
   },
@@ -892,10 +889,10 @@ export const API = {
     },
 
     /**
-     * Update Shipment Status
+     * Update Shipment Status (SELLER or ADMIN)
      */
     updateStatus: async (shipmentId: string, status: ShipmentStatus): Promise<Shipment> => {
-      const { data } = await client.put<Shipment>(`/api/shipping/${shipmentId}/status`, null, {
+      const { data } = await client.patch<Shipment>(`/api/shipping/${shipmentId}/status`, null, {
         params: { status },
       });
       return data;
@@ -907,10 +904,10 @@ export const API = {
   // ========================================
   notifications: {
     /**
-     * Send Notification
+     * Send Notification (ADMIN only)
      */
     send: async (notificationData: NotificationRequest): Promise<Notification> => {
-      const { data } = await client.post<Notification>('/api/notifications/send', notificationData);
+      const { data } = await client.post<Notification>('/api/notifications', notificationData);
       return data;
     },
 
@@ -970,8 +967,7 @@ try {
 try {
   const cart = await API.cart.addItem({
     productId: 'product-uuid',
-    quantity: 2,
-    price: 1299.99
+    quantity: 2
   });
   console.log('Updated cart:', cart);
 } catch (error) {
@@ -1016,9 +1012,8 @@ try {
     orderId: 'order-uuid',
     userId: 1,
     amount: 1299.99,
-    currency: 'USD',
     status: 'PENDING'
-  } as Payment);
+  });
   console.log('Payment initiated:', payment);
 } catch (error) {
   console.error('Payment initiation failed:', error);

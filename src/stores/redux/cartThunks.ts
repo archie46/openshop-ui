@@ -36,18 +36,18 @@ export const fetchCart = createAsyncThunk<
 );
 
 /**
- * Add to Cart - POST /api/cart/add
+ * Add to Cart - POST /api/cart/items
  * Adds an item to the cart
  */
 export const addToCart = createAsyncThunk<
   Cart,
-  { productId: string; quantity: number; price: number },
+  { productId: string; quantity: number },
   { rejectValue: string }
 >(
   'cart/addToCart',
-  async ({ productId, quantity, price }, { rejectWithValue }) => {
+  async ({ productId, quantity }, { rejectWithValue }) => {
     try {
-      const cart = await addToCartApi(productId, quantity, price);
+      const cart = await addToCartApi(productId, quantity);
       return cart;
     } catch (error: any) {
       return rejectWithValue(
@@ -86,13 +86,13 @@ export const removeFromCart = createAsyncThunk<
  */
 export const updateCartQuantity = createAsyncThunk<
   Cart,
-  { itemId: number; productId: string; quantity: number; price: number },
+  { itemId: number; productId: string; quantity: number },
   { rejectValue: string }
 >(
   'cart/updateQuantity',
-  async ({ itemId, productId, quantity, price }, { rejectWithValue }) => {
+  async ({ itemId, productId, quantity }, { rejectWithValue }) => {
     try {
-      const cart = await updateQuantityApi(itemId, productId, quantity, price);
+      const cart = await updateQuantityApi(itemId, productId, quantity);
       return cart;
     } catch (error: any) {
       return rejectWithValue(

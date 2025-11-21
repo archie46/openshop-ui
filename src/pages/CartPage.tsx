@@ -31,7 +31,6 @@ export default function CartPage() {
   useEffect(() => {
     dispatch(fetchCart());
   }, [dispatch]);
-
   // Fetch product details whenever cart items change
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -63,13 +62,12 @@ export default function CartPage() {
     itemId: number,
     productId: string,
     currentQuantity: number,
-    price: number,
     delta: number
   ) => {
     const newQuantity = currentQuantity + delta;
     if (newQuantity < 1) return;
 
-    dispatch(updateCartQuantity({ itemId, productId, quantity: newQuantity, price }));
+    dispatch(updateCartQuantity({ itemId, productId, quantity: newQuantity }));
   };
 
   const handleRemoveItem = (itemId: number) => {
@@ -221,7 +219,6 @@ export default function CartPage() {
                               item.id,
                               item.productId,
                               item.quantity,
-                              item.price,
                               -1
                             )
                           }
@@ -239,7 +236,6 @@ export default function CartPage() {
                               item.id,
                               item.productId,
                               item.quantity,
-                              item.price,
                               1
                             )
                           }

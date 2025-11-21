@@ -110,7 +110,6 @@ export function ProductCard({ product, isSellerView = false }: ProductCardProps)
             {!isSellerView && (
               <QuickAddButton
                 productId={product.id}
-                price={product.price}
                 quantity={1}
               />
             )}

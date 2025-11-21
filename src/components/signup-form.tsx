@@ -11,9 +11,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { useNavigate } from "react-router"
 import { API, type RegisterRequest } from "@/api/api"
-import { useAuthStore } from "@/stores/useAuthStore"
 import { motion } from 'framer-motion'
 import { ShoppingBag, Store } from 'lucide-react'
+import axios from "axios"
 
 export function SignupForm({
   className,
@@ -21,7 +21,6 @@ export function SignupForm({
 }: React.ComponentProps<"div">) {
 
   const navigate = useNavigate();
-  const { setAuth } = useAuthStore();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -62,25 +61,63 @@ export function SignupForm({
         username: formData.username,
         email: formData.email,
         password: formData.password,
-        role: isSeller ? 'SELLER' : 'BUYER',
         name: formData.name,
       };
 
       const response = await API.auth.register(registerData);
       console.log('Registration successful:', response);
-      
-      // Update the auth store with user data and token
-      setAuth(response.user, response.token);
-      
-      // Navigate based on role
-      if (response.user.role === 'SELLER') {
-        navigate('/seller/products');
-      } else {
-        navigate('/home');
-      }
+      navigate('/login');
     } catch (err) {
-      console.error('Registration failed:', err);
-      setError('Registration failed. Please try again.');
+if (axios.isAxiosError(err)) {
+  const data = err.response?.data;
+
+  // If backend did not respond (network issue)
+  if (!err.response) {
+    setError("Unable to connect to server. Please try again.");
+    return;
+  }
+
+  const errorCode = data?.errorCode ?? "";
+  const validationErrors = data?.validationErrors;
+
+  // Handle validation errors
+  if (errorCode.startsWith("VALIDATION")) {
+
+    // Case 1: validationErrors is an object { field: "message" }
+    if (validationErrors && typeof validationErrors === "object") {
+      const firstKey = Object.keys(validationErrors)[0];
+      if (firstKey) {
+        setError(validationErrors[firstKey]);
+        return;
+      }
+    }
+
+    // Case 2: if server used array-style errors
+    if (Array.isArray(validationErrors) && validationErrors.length > 0) {
+      setError(validationErrors[0]);
+      return;
+    }
+
+    // Fallback
+    setError("Validation error occurred.");
+    return;
+  }
+
+  // Handle other known errors
+  if (data?.message) {
+    setError(data.message);
+    return;
+  }
+
+  // Default fallback
+  setError("Registration failed. Please try again.");
+  console.error("Registration failed:", err);
+
+} else {
+  // Non-Axios error fallback
+  setError("An unexpected error occurred.");
+  console.error("Unexpected error:", err);
+}
     } finally {
       setIsLoading(false);
     }

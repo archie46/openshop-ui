@@ -11,16 +11,18 @@ import API, { type Order } from '@/api/api';
 import { Package, ChevronRight, Calendar, DollarSign } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const statusColors = {
+const statusColors: Record<Order['status'], string> = {
   PENDING: 'bg-yellow-500',
+  PAYMENT_INITIATED: 'bg-orange-500',
   CONFIRMED: 'bg-blue-500',
   SHIPPED: 'bg-purple-500',
   DELIVERED: 'bg-green-500',
   CANCELLED: 'bg-red-500',
 };
 
-const statusLabels = {
+const statusLabels: Record<Order['status'], string> = {
   PENDING: 'Pending',
+  PAYMENT_INITIATED: 'Payment Initiated',
   CONFIRMED: 'Confirmed',
   SHIPPED: 'Shipped',
   DELIVERED: 'Delivered',
@@ -40,8 +42,8 @@ export default function OrdersPage() {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const fetchedOrders = await API.orders.getUserOrders();
-      setOrders(fetchedOrders);
+      const response = await API.orders.getUserOrders();
+      setOrders(response.content || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
       // Don't show error for empty orders, just set empty array
@@ -96,7 +98,7 @@ export default function OrdersPage() {
 
         {/* Filter Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-          {['ALL', 'PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((status) => (
+          {['ALL', 'PENDING', 'PAYMENT_INITIATED', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((status) => (
             <Button
               key={status}
               variant={filter === status ? 'default' : 'outline'}
@@ -155,7 +157,7 @@ export default function OrdersPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <DollarSign className="h-4 w-4" />
-                          ${order.totalAmount?.toFixed(2) || '0.00'}
+                          {order.currency} {order.totalPrice?.toFixed(2) || '0.00'}
                         </div>
                         <div className="flex items-center gap-2">
                           <Package className="h-4 w-4" />

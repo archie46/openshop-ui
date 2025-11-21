@@ -12,7 +12,6 @@ import { motion } from 'framer-motion';
 
 interface AddToCartButtonProps {
   productId: string;
-  price: number;
   quantity?: number;
   variant?: 'default' | 'outline' | 'ghost';
   size?: 'default' | 'sm' | 'lg' | 'icon';
@@ -23,7 +22,6 @@ interface AddToCartButtonProps {
 
 export function AddToCartButton({
   productId,
-  price,
   quantity = 1,
   variant = 'default',
   size = 'default',
@@ -37,7 +35,7 @@ export function AddToCartButton({
 
   const handleAddToCart = async () => {
     try {
-      await dispatch(addToCart({ productId, quantity, price })).unwrap();
+      await dispatch(addToCart({ productId, quantity })).unwrap();
       
       // Show success state briefly
       setJustAdded(true);
@@ -85,11 +83,10 @@ export function AddToCartButton({
  */
 interface QuickAddButtonProps {
   productId: string;
-  price: number;
   quantity?: number;
 }
 
-export function QuickAddButton({ productId, price, quantity = 1 }: QuickAddButtonProps) {
+export function QuickAddButton({ productId, quantity = 1 }: QuickAddButtonProps) {
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector((state) => state.cart);
   const [justAdded, setJustAdded] = useState(false);
@@ -99,7 +96,7 @@ export function QuickAddButton({ productId, price, quantity = 1 }: QuickAddButto
     e.stopPropagation();
 
     try {
-      await dispatch(addToCart({ productId, quantity, price })).unwrap();
+      await dispatch(addToCart({ productId, quantity })).unwrap();
       
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 2000);

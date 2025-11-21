@@ -199,7 +199,6 @@ export default function ProductDetailPage() {
             <div className="flex gap-3">
               <AddToCartButton
                 productId={product.id}
-                price={product.price}
                 quantity={quantity}
                 variant="default"
                 size="lg"

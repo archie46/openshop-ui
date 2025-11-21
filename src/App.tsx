@@ -15,6 +15,7 @@ import {
   Users,
   Heart
 } from "lucide-react"
+import { useAuthStore } from './stores/useAuthStore'
 
 function App() {
   const navigate = useNavigate();
@@ -24,6 +25,8 @@ function App() {
     { icon: Zap, text: "Fast Delivery", color: "from-purple-500 to-pink-500" },
     { icon: Star, text: "Top Rated", color: "from-orange-500 to-red-500" },
   ];
+
+  const { isAuthenticated } = useAuthStore();
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-background via-primary/5 to-purple-500/10">
@@ -145,46 +148,50 @@ function App() {
           </motion.p>
 
           {/* CTA Buttons */}
-          <motion.div
+           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
             className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
           >
-            <Button 
-              size="lg"
-              onClick={() => navigate("/home")}
-              className="text-lg px-10 py-7 rounded-xl shadow-2xl hover:shadow-primary/50 group relative overflow-hidden"
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                Start Shopping
-                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-              </span>
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-primary via-purple-600 to-pink-600"
-                animate={{
-                  x: ['-100%', '100%'],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-                style={{ opacity: 0.3 }}
-              />
-            </Button>
+            {isAuthenticated && (
+              <Button 
+                size="lg"
+                onClick={() => navigate("/home")}
+                className="text-lg px-10 py-7 rounded-xl shadow-2xl hover:shadow-primary/50 group relative overflow-hidden"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  Start Shopping
+                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-primary via-purple-600 to-pink-600"
+                  animate={{
+                    x: ['-100%', '100%'],
+                  }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "linear",
+                  }}
+                  style={{ opacity: 0.3 }}
+                />
+              </Button>
+            )}
             
-            <Button 
-              size="lg"
-              variant="outline"
-              onClick={() => navigate("/register")}
-              className="text-lg px-10 py-7 rounded-xl border-2 hover:border-primary/50 group"
-            >
-              <span className="flex items-center gap-2">
-                Create Account
-                <Users className="h-5 w-5 group-hover:scale-110 transition-transform" />
-              </span>
-            </Button>
+            {!isAuthenticated && (
+              <Button 
+                size="lg"
+                variant="outline"
+                onClick={() => navigate("/register")}
+                className="text-lg px-10 py-7 rounded-xl border-2 hover:border-primary/50 group"
+              >
+                <span className="flex items-center gap-2">
+                  Create Account
+                  <Users className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                </span>
+              </Button>
+            )}
           </motion.div>
 
           {/* Feature Cards */}
@@ -243,30 +250,31 @@ function App() {
           </motion.div>
 
           {/* Bottom CTA */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2 }}
-          >
-            <Card className="relative overflow-hidden p-8 backdrop-blur-sm bg-gradient-to-br from-primary/10 via-purple-500/10 to-pink-500/10 border-2 border-primary/20">
-              <div className="relative z-10">
-                <Badge className="mb-4 bg-primary/20 text-primary border-primary/30">
-                  Already a member?
-                </Badge>
-                <p className="text-lg mb-4 text-muted-foreground">
-                  Sign in to access your account and continue shopping
-                </p>
-                <Button 
-                  variant="outline"
-                  onClick={() => navigate("/login")}
-                  className="group hover:bg-primary/10 border-primary/30"
-                >
-                  <span className="flex items-center gap-2">
-                    Sign In
-                    <Heart className="h-4 w-4 group-hover:fill-primary group-hover:text-primary transition-all" />
-                  </span>
-                </Button>
-              </div>
+          {!isAuthenticated && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1.2 }}
+            >
+              <Card className="relative overflow-hidden p-8 backdrop-blur-sm bg-gradient-to-br from-primary/10 via-purple-500/10 to-pink-500/10 border-2 border-primary/20">
+                <div className="relative z-10">
+                  <Badge className="mb-4 bg-primary/20 text-primary border-primary/30">
+                    Already a member?
+                  </Badge>
+                  <p className="text-lg mb-4 text-muted-foreground">
+                    Sign in to access your account and continue shopping
+                  </p>
+                  <Button 
+                    variant="outline"
+                    onClick={() => navigate("/login")}
+                    className="group hover:bg-primary/10 border-primary/30"
+                  >
+                    <span className="flex items-center gap-2">
+                      Sign In
+                      <Heart className="h-4 w-4 group-hover:fill-primary group-hover:text-primary transition-all" />
+                    </span>
+                  </Button>
+                </div>
 
               {/* Decorative gradient orbs */}
               <motion.div
@@ -295,6 +303,7 @@ function App() {
               />
             </Card>
           </motion.div>
+          )}
 
           {/* Floating Elements */}
           <motion.div

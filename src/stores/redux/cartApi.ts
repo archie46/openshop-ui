@@ -15,20 +15,17 @@ export const getCartApi = async (): Promise<Cart> => {
 
 /**
  * Add item to cart
- * Endpoint: POST /api/cart/add
+ * Endpoint: POST /api/cart/items
  * @param productId - UUID of the product
  * @param quantity - Quantity to add
- * @param price - Price per unit
  */
 export const addToCartApi = async (
   productId: string,
-  quantity: number,
-  price: number
+  quantity: number
 ): Promise<Cart> => {
   const item: AddToCartRequest = {
     productId,
     quantity,
-    price,
   };
   return await API.cart.addItem(item);
 };
@@ -50,18 +47,16 @@ export const removeFromCartApi = async (itemId: number): Promise<Cart> => {
  * @param itemId - ID of the cart item
  * @param productId - UUID of the product
  * @param newQuantity - New quantity
- * @param price - Price per unit
  */
 export const updateQuantityApi = async (
   itemId: number,
   productId: string,
-  newQuantity: number,
-  price: number
+  newQuantity: number
 ): Promise<Cart> => {
   // First remove the item
   await API.cart.removeItem(itemId);
   // Then add it back with new quantity
-  return await addToCartApi(productId, newQuantity, price);
+  return await addToCartApi(productId, newQuantity);
 };
 
 /**

@@ -105,12 +105,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                   <ChevronDown className="h-4 w-4" />
                 </Button>
 
-                  <Button
-                    variant="ghost"
-                    onClick={() => navigate('/seller/dashboard')}
-                  >
-                    Seller Dashboard
-                  </Button>
+
 
                   </>
                 )}
@@ -166,7 +161,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             {/* Right Actions */}
             <div className="flex items-center gap-2">
               {/* Cart */}
-              <Button
+              {user?.role === 'CUSTOMER' ? <Button
                 variant="ghost"
                 size="icon"
                 className="relative"
@@ -178,7 +173,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                     {cartItemCount}
                   </Badge>
                 )}
-              </Button>
+              </Button> : null}
 
               {/* User Menu */}
               {isAuthenticated ? (
@@ -213,14 +208,14 @@ export function MainLayout({ children }: MainLayoutProps) {
                       <User className="h-4 w-4 mr-2" />
                       Profile
                     </MenuItem>
-                    <MenuItem
+                    {user?.role === 'CUSTOMER' ? <MenuItem
                       onClick={() => {
                         navigate('/orders');
                         handleProfileMenuClose();
                       }}
                     >
                       My Orders
-                    </MenuItem>
+                    </MenuItem> : null}
                     <MenuItem onClick={handleLogout}>
                       Logout
                     </MenuItem>
@@ -297,18 +292,6 @@ export function MainLayout({ children }: MainLayoutProps) {
               >
                 Categories
               </Button>
-              {user?.role === 'SELLER' && (
-                <Button
-                  variant="ghost"
-                  className="justify-start"
-                  onClick={() => {
-                    navigate('/seller/dashboard');
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  Seller Dashboard
-                </Button>
-              )}
               {user?.role === 'ADMIN' && (
                 <Button
                   variant="ghost"
@@ -401,18 +384,8 @@ export function MainLayout({ children }: MainLayoutProps) {
               <h4 className="font-semibold mb-4">Shop</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <button onClick={() => navigate('/products')} className="hover:text-foreground">
+                  <button onClick={() => navigate('/seller/products')} className="hover:text-foreground">
                     All Products
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => navigate('/categories')} className="hover:text-foreground">
-                    Categories
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => navigate('/deals')} className="hover:text-foreground">
-                    Deals
                   </button>
                 </li>
               </ul>
@@ -425,16 +398,11 @@ export function MainLayout({ children }: MainLayoutProps) {
                     My Profile
                   </button>
                 </li>
-                <li>
+                {user?.role === 'CUSTOMER' ? <li>
                   <button onClick={() => navigate('/orders')} className="hover:text-foreground">
                     Orders
                   </button>
-                </li>
-                <li>
-                  <button onClick={() => navigate('/wishlist')} className="hover:text-foreground">
-                    Wishlist
-                  </button>
-                </li>
+                </li> : null}
               </ul>
             </div>
             <div>
@@ -453,7 +421,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             </div>
           </div>
           <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2024 OpenShop. All rights reserved.</p>
+            <p>&copy; 2025 OpenShop. All rights reserved.</p>
           </div>
         </div>
       </footer>

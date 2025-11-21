@@ -82,15 +82,11 @@ export default function CheckoutPage() {
       await API.payments.initiate({
         orderId: order.id,
         userId: user.id,
-        amount: order.totalAmount,
-        currency: 'USD',
         status: 'PENDING',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
       });
 
       // Process payment (simulate success)
-      await API.payments.processPayment(order.id, true);
+      await API.payments.confirmPayment(order.id);
 
       // Create shipment
       const fullAddress = `${address.addressLine1}${
