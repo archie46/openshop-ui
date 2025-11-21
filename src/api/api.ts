@@ -377,7 +377,7 @@ export const API = {
      * User Login (supports username or email)
      */
     login: async (credentials: LoginRequest): Promise<AuthResponse> => {
-      const { data } = await client.post<AuthResponse>('/api/auth/login', credentials);
+      const { data } = await client.post<AuthResponse>('/api/v1/auth/login', credentials);
       apiClient.setToken(data.token, data.user.id, data.user.role);
       return data;
     },
@@ -386,7 +386,7 @@ export const API = {
      * User Registration
      */
     register: async (userData: RegisterRequest): Promise<AuthResponse> => {
-      const { data } = await client.post<AuthResponse>('/api/auth/register', userData);
+      const { data } = await client.post<AuthResponse>('/api/v1/auth/register', userData);
       return data;
     },
 
@@ -406,7 +406,7 @@ export const API = {
      * Get My Profile (Authenticated User)
      */
     getMyProfile: async (): Promise<UserDTO> => {
-      const { data } = await client.get<UserDTO>('/api/users/me');
+      const { data } = await client.get<UserDTO>('/api/v1/users/me');
       return data;
     },
 
@@ -414,7 +414,7 @@ export const API = {
      * Update My Profile
      */
     updateMyProfile: async (userData: Partial<User>): Promise<UserDTO> => {
-      const { data } = await client.put<UserDTO>('/api/users/me', userData);
+      const { data } = await client.put<UserDTO>('/api/v1/users/me', userData);
       return data;
     },
 
@@ -422,7 +422,7 @@ export const API = {
      * Get User By ID (Admin only or self)
      */
     getUserById: async (userId: number): Promise<UserDTO> => {
-      const { data } = await client.get<UserDTO>(`/api/users/${userId}`);
+      const { data } = await client.get<UserDTO>(`/api/v1/users/${userId}`);
       return data;
     },
 
@@ -430,7 +430,7 @@ export const API = {
      * Delete User (Admin Only)
      */
     deleteUser: async (userId: number): Promise<void> => {
-      await client.delete(`/api/users/${userId}`);
+      await client.delete(`/api/v1/users/${userId}`);
     },
   },
 
@@ -689,7 +689,7 @@ export const API = {
      * Get User's Cart
      */
     getCart: async (): Promise<Cart> => {
-      const { data } = await client.get<Cart>('/api/cart');
+      const { data } = await client.get<Cart>('/api/v1/cart');
       return data;
     },
 
@@ -697,7 +697,7 @@ export const API = {
      * Add Item to Cart
      */
     addItem: async (item: AddToCartRequest): Promise<Cart> => {
-      const { data } = await client.post<Cart>('/api/cart/items', item);
+      const { data } = await client.post<Cart>('/api/v1/cart/items', item);
       return data;
     },
 
@@ -705,7 +705,7 @@ export const API = {
      * Remove Item from Cart
      */
     removeItem: async (itemId: number): Promise<Cart> => {
-      const { data } = await client.delete<Cart>(`/api/cart/items/${itemId}`);
+      const { data } = await client.delete<Cart>(`/api/v1/cart/items/${itemId}`);
       return data;
     },
 
@@ -713,14 +713,14 @@ export const API = {
      * Clear Cart
      */
     clearCart: async (): Promise<void> => {
-      await client.delete('/api/cart/items');
+      await client.delete('/api/v1/cart/items');
     },
 
     /**
      * Checkout Cart (Create Order)
      */
     checkout: async (): Promise<Order> => {
-      const { data } = await client.post<Order>('/api/cart/checkout');
+      const { data } = await client.post<Order>('/api/v1/cart/checkout');
       return data;
     },
   },
@@ -737,7 +737,7 @@ export const API = {
       totalElements: number;
       totalPages: number;
     }> => {
-      const { data } = await client.get('/api/orders', {
+      const { data } = await client.get('/api/v1/orders', {
         params: { page, size, sortBy, sortDir },
       });
       return data;
@@ -751,7 +751,7 @@ export const API = {
       totalElements?: number;
       totalPages?: number;
     }> => {
-      const { data } = await client.get('/api/orders', {
+      const { data } = await client.get('/api/v1/orders', {
         params: { page, size, sortBy, sortDir },
       });
       return data;
@@ -761,7 +761,7 @@ export const API = {
      * Get Order By ID
      */
     getById: async (orderId: string): Promise<Order> => {
-      const { data } = await client.get<Order>(`/api/orders/${orderId}`);
+      const { data } = await client.get<Order>(`/api/v1/orders/${orderId}`);
       return data;
     },
 
@@ -769,7 +769,7 @@ export const API = {
      * Update Order Status
      */
     updateStatus: async (orderId: string, status: OrderStatus): Promise<Order> => {
-      const { data } = await client.put<Order>(`/api/orders/${orderId}/status`, null, {
+      const { data } = await client.put<Order>(`/api/v1/orders/${orderId}/status`, null, {
         params: { status },
       });
       return data;
@@ -788,7 +788,7 @@ export const API = {
       if (idempotencyKey) {
         headers['Idempotency-Key'] = idempotencyKey;
       }
-      const { data } = await client.post<Payment>('/api/payments', paymentData, { headers });
+      const { data } = await client.post<Payment>('/api/v1/payments', paymentData, { headers });
       return data;
     },
 
@@ -796,7 +796,7 @@ export const API = {
      * Get Payment Status
      */
     getStatus: async (orderId: string): Promise<Payment> => {
-      const { data } = await client.get<Payment>(`/api/payments/${orderId}`);
+      const { data } = await client.get<Payment>(`/api/v1/payments/${orderId}`);
       return data;
     },
 
@@ -804,7 +804,7 @@ export const API = {
      * Cancel/Refund Payment
      */
     cancelPayment: async (orderId: string): Promise<Payment> => {
-      const { data } = await client.delete<Payment>(`/api/payments/${orderId}`);
+      const { data } = await client.delete<Payment>(`/api/v1/payments/${orderId}`);
       return data;
     },
 
@@ -812,7 +812,7 @@ export const API = {
      * Confirm Payment
      */
     confirmPayment: async (orderId: string): Promise<Payment> => {
-      const { data } = await client.put<Payment>(`/api/payments/${orderId}/confirm`);
+      const { data } = await client.put<Payment>(`/api/v1/payments/${orderId}/confirm`);
       return data;
     },
 
@@ -820,7 +820,7 @@ export const API = {
      * Mark Payment as Failed
      */
     failPayment: async (orderId: string): Promise<Payment> => {
-      const { data } = await client.put<Payment>(`/api/payments/${orderId}/fail`);
+      const { data } = await client.put<Payment>(`/api/v1/payments/${orderId}/fail`);
       return data;
     },
   },
@@ -833,7 +833,7 @@ export const API = {
      * Create Inventory for Product (SELLER only)
      */
     create: async (inventoryData: InventoryRequest): Promise<Inventory> => {
-      const { data } = await client.post<Inventory>('/api/inventory', inventoryData);
+      const { data } = await client.post<Inventory>('/api/v1/inventory', inventoryData);
       return data;
     },
 
@@ -841,7 +841,7 @@ export const API = {
      * Get Inventory for Product (Public)
      */
     getByProductId: async (productId: string): Promise<Inventory> => {
-      const { data } = await client.get<Inventory>(`/api/inventory/${productId}`);
+      const { data } = await client.get<Inventory>(`/api/v1/inventory/${productId}`);
       return data;
     },
 
@@ -849,7 +849,7 @@ export const API = {
      * Increase Stock (SELLER only)
      */
     increaseStock: async (productId: string, quantity: number): Promise<Inventory> => {
-      const { data } = await client.patch<Inventory>(`/api/inventory/${productId}/increase`, null, {
+      const { data } = await client.patch<Inventory>(`/api/v1/inventory/${productId}/increase`, null, {
         params: { quantity },
       });
       return data;
@@ -859,7 +859,7 @@ export const API = {
      * Decrease Stock (SELLER only)
      */
     decreaseStock: async (productId: string, quantity: number): Promise<Inventory> => {
-      const { data } = await client.patch<Inventory>(`/api/inventory/${productId}/decrease`, null, {
+      const { data } = await client.patch<Inventory>(`/api/v1/inventory/${productId}/decrease`, null, {
         params: { quantity },
       });
       return data;
@@ -874,7 +874,7 @@ export const API = {
      * Create Shipment
      */
     createShipment: async (orderId: string, address: string): Promise<Shipment> => {
-      const { data } = await client.post<Shipment>('/api/shipping', null, {
+      const { data } = await client.post<Shipment>('/api/v1/shipping', null, {
         params: { orderId, address },
       });
       return data;
@@ -884,7 +884,7 @@ export const API = {
      * Get Shipment by Order ID
      */
     getByOrderId: async (orderId: string): Promise<Shipment> => {
-      const { data } = await client.get<Shipment>(`/api/shipping/${orderId}`);
+      const { data } = await client.get<Shipment>(`/api/v1/shipping/${orderId}`);
       return data;
     },
 
@@ -892,7 +892,7 @@ export const API = {
      * Update Shipment Status (SELLER or ADMIN)
      */
     updateStatus: async (shipmentId: string, status: ShipmentStatus): Promise<Shipment> => {
-      const { data } = await client.patch<Shipment>(`/api/shipping/${shipmentId}/status`, null, {
+      const { data } = await client.patch<Shipment>(`/api/v1/shipping/${shipmentId}/status`, null, {
         params: { status },
       });
       return data;
@@ -907,7 +907,7 @@ export const API = {
      * Send Notification (ADMIN only)
      */
     send: async (notificationData: NotificationRequest): Promise<Notification> => {
-      const { data } = await client.post<Notification>('/api/notifications', notificationData);
+      const { data } = await client.post<Notification>('/api/v1/notifications', notificationData);
       return data;
     },
 
@@ -915,7 +915,7 @@ export const API = {
      * Get User Notifications
      */
     getAll: async (): Promise<Notification[]> => {
-      const { data } = await client.get<Notification[]>('/api/notifications');
+      const { data } = await client.get<Notification[]>('/api/v1/notifications');
       return data;
     },
   },
